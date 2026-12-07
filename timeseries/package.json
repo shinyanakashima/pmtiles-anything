@@ -8,6 +8,7 @@
     "check": "node scripts/03_check_node.mjs web/hokkaido_t2m.pmtiles"
   },
   "dependencies": {
+    "fflate": "0.8.4",
     "hyparquet": "1.34.3",
     "maplibre-gl": "6.21.0",
     "pmtiles": "4.5.0",
