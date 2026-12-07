@@ -63,7 +63,9 @@ python3 02_build_pmtiles.py ../data/era5_hokkaido_daily.parquet ../web/hokkaido_
 
 ポイントは3つ。
 
-- ヘッダの `tile_type` は 0（不明）、`tile_compression` は 1（なし）。圧縮はParquetの中でかける。
+- ヘッダの `tile_type` は 0（Unknown / Other）、`tile_compression` は 1（なし）。圧縮はParquetの中でかける。
+  - PMTiles v3の仕様では `tile_type` は 0x00 Unknown / Other、0x01 MVT、0x02 PNG、0x03 JPEG、0x04 WebP、0x05 AVIF、0x06 MapLibre Vector Tile。ヘッダに1つしかないので、1ファイルに入るタイルの種類は1つ。
+  - 0 のタイルはMapLibreでは描けない（描けるのはベクタタイルか画像）。pmtilesライブラリでバイト列を取り、自分で読む。
 - Parquetの列は `lon, lat, date, tmean, tmax, tmin`。気温は0.1℃単位のint16にして、日付と気温は差分符号化（DELTA_BINARY_PACKED）にする。1地点の値が日付順に並ぶので差が小さく、よく縮む。
 - メタデータ（JSON）に、ズームごとの粒度・列の意味・単位・出典を書いておく。読む側はここを見て解釈する。
 
