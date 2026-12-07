@@ -36,6 +36,9 @@ jobs:
           mkdir -p _site
           cp site/index.html _site/
           cp -r timeseries/web _site/timeseries
+          # 更新後に古い app.js がキャッシュから読まれないよう、コミットごとに URL を変える
+          sed -i "s|\./app\.js\"|./app.js?v=${GITHUB_SHA::7}\"|" _site/timeseries/index.html
+          grep -n 'app.js' _site/timeseries/index.html
 
       - uses: actions/configure-pages@v5
 
