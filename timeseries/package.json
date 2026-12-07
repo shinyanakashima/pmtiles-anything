@@ -1,0 +1,19 @@
+{
+  "name": "pmtiles-timeseries",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "serve": "http-server web -p 8080 -c-1 --cors",
+    "check": "node scripts/03_check_node.mjs web/hokkaido_t2m.pmtiles"
+  },
+  "dependencies": {
+    "hyparquet": "1.34.3",
+    "maplibre-gl": "6.21.0",
+    "pmtiles": "4.5.0",
+    "uplot": "1.6.32"
+  },
+  "devDependencies": {
+    "http-server": "14.1.1"
+  }
+}

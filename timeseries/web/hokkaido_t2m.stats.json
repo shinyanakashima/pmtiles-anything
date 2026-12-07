@@ -1,0 +1,32 @@
+{
+  "4": {
+    "tiles": 1,
+    "cells": 21,
+    "steps": 120,
+    "tile_bytes_min": 9777,
+    "tile_bytes_max": 9777,
+    "tile_bytes_mean": 9777,
+    "total_bytes": 9777,
+    "total_bytes_if_dictionary_only": 14844
+  },
+  "6": {
+    "tiles": 4,
+    "cells": 55,
+    "steps": 360,
+    "tile_bytes_min": 2407,
+    "tile_bytes_max": 48554,
+    "tile_bytes_mean": 16065,
+    "total_bytes": 64261,
+    "total_bytes_if_dictionary_only": 96185
+  },
+  "8": {
+    "tiles": 19,
+    "cells": 172,
+    "steps": 3653,
+    "tile_bytes_min": 11355,
+    "tile_bytes_max": 267926,
+    "tile_bytes_mean": 99410,
+    "total_bytes": 1888796,
+    "total_bytes_if_dictionary_only": 3252410
+  }
+}

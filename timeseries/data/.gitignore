@@ -1,0 +1,2 @@
+*.parquet
+_era5_cache/

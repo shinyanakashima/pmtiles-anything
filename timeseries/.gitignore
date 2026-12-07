@@ -1,0 +1,4 @@
+node_modules/
+web/vendor/
+data/_era5_cache/
+__pycache__/
