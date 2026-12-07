@@ -21,40 +21,65 @@ const $ = (s) => document.querySelector(s);
 
 const archive = await new TimeSeriesArchive(new FetchSource(PMTILES_URL)).init();
 const firstIO = archive.source.since(0);
+$("#level").textContent = "タイルの目次を読みました";
 
-const map = new maplibregl.Map({
-  container: "map",
-  style: {
-    version: 8,
-    sources: {
-      pale: {
-        type: "raster",
-        tiles: ["https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png"],
-        tileSize: 256,
-        attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>',
-      },
-      cells: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
-      pick: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
-    },
-    layers: [
-      { id: "pale", type: "raster", source: "pale" },
-      {
-        id: "cells", type: "fill", source: "cells",
-        paint: {
-          "fill-color": ["interpolate", ["linear"], ["get", "mean"],
-            0, "#3b4cc0", 4, "#8db0fe", 7, "#f2e6c4", 9, "#f49a7b", 11, "#b40426"],
-          "fill-opacity": 0.55,
-          "fill-outline-color": "rgba(255,255,255,0.6)",
+// 地点ボタンは地図より先に置く（地図が描けない環境でもグラフは見られるように）
+for (const [name, lon, lat] of PRESETS) {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.onclick = () => showPoint(lon, lat, name).catch(showError);
+  $("#presets").append(b);
+}
+
+function showError(err) {
+  console.error(err);
+  $("#level").textContent = "エラー: " + (err && err.message ? err.message : err);
+}
+
+let map = null;
+try {
+  map = createMap();
+} catch (err) {
+  $("#level").textContent = "このブラウザでは地図を描けませんでした（WebGLが使えない可能性があります）。地点ボタンからグラフは見られます。";
+  console.error(err);
+}
+
+function createMap() {
+  const m = new maplibregl.Map({
+    container: "map",
+    style: {
+      version: 8,
+      sources: {
+        pale: {
+          type: "raster",
+          tiles: ["https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png"],
+          tileSize: 256,
+          attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html">地理院タイル</a>',
         },
+        cells: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
+        pick: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
       },
-      { id: "pick", type: "line", source: "pick", paint: { "line-color": "#111", "line-width": 2 } },
-    ],
-  },
-  center: [143.0, 43.4],
-  zoom: 6,
-  attributionControl: { customAttribution: "Contains modified Copernicus Climate Change Service information (ERA5)" },
-});
-map.addControl(new maplibregl.NavigationControl(), "top-right");
+      layers: [
+        { id: "pale", type: "raster", source: "pale" },
+        {
+          id: "cells", type: "fill", source: "cells",
+          paint: {
+            "fill-color": ["interpolate", ["linear"], ["get", "mean"],
+              0, "#3b4cc0", 4, "#8db0fe", 7, "#f2e6c4", 9, "#f49a7b", 11, "#b40426"],
+            "fill-opacity": 0.55,
+            "fill-outline-color": "rgba(255,255,255,0.6)",
+          },
+        },
+        { id: "pick", type: "line", source: "pick", paint: { "line-color": "#111", "line-width": 2 } },
+      ],
+    },
+    center: [143.0, 43.4],
+    zoom: 6,
+    attributionControl: { customAttribution: "Contains modified Copernicus Climate Change Service information (ERA5)" },
+  });
+  m.addControl(new maplibregl.NavigationControl(), "top-right");
+  return m;
+}
 
 function cellPolygon(c, deg) {
   const h = deg / 2;
@@ -97,7 +122,7 @@ async function showPoint(lon, lat, name) {
   }
   const fine = hit[hit.length - 1];
   $("#point").textContent = `${name ? name + "　" : ""}${lon.toFixed(2)}, ${lat.toFixed(2)}（最寄りの格子 ${fine.cell.lon.toFixed(2)}, ${fine.cell.lat.toFixed(2)}）`;
-  map.getSource("pick").setData({
+  map?.getSource("pick")?.setData({
     type: "FeatureCollection",
     features: hit.map((r) => ({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: cellPolygon(r.cell, archive.meta.levels[r.z].cell_deg) } })),
   });
@@ -131,16 +156,12 @@ async function showPoint(lon, lat, name) {
   }
 }
 
-for (const [name, lon, lat] of PRESETS) {
-  const b = document.createElement("button");
-  b.textContent = name;
-  b.onclick = () => showPoint(lon, lat, name);
-  $("#presets").append(b);
+if (map) {
+  map.on("click", (e) => showPoint(e.lngLat.lng, e.lngLat.lat).catch(showError));
+  map.on("moveend", () => refreshCells().catch(showError));
+  map.on("load", () => refreshCells().catch(showError));
+  map.on("error", (e) => console.error(e.error));
 }
-
-map.on("click", (e) => showPoint(e.lngLat.lng, e.lngLat.lat));
-map.on("moveend", refreshCells);
-map.on("load", refreshCells);
 
 const [p0, p1] = archive.meta.period;
 $("#note").innerHTML =

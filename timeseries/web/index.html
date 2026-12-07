@@ -60,6 +60,12 @@
     <div id="note"></div>
   </div>
 </div>
+<script>
+  // 読み込みで止まったときに理由を画面に出す
+  const showErr = (msg) => { const el = document.getElementById("level"); if (el) el.textContent = "エラー: " + msg; };
+  addEventListener("error", (e) => showErr(e.message || (e.target && e.target.src ? "読み込めません " + e.target.src : "不明")), true);
+  addEventListener("unhandledrejection", (e) => showErr(e.reason && e.reason.message ? e.reason.message : String(e.reason)));
+</script>
 <script type="module" src="./app.js"></script>
 </body>
 </html>
